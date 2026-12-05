@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Flash Tools - DaoTakIsaac - 035.963.7036</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2300979d'/%3E%3Cpath d='M17 5 8 18h7l-2 9 10-14h-7z' fill='white'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="window">
+    <header class="topbar">
+      <div class="brand">
+        <svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#00979d"/><path d="M17 5 8 18h7l-2 9 10-14h-7z" fill="#fff"/></svg>
+        <h1>Flash Tools <span class="author">- DaoTakIsaac - 035.963.7036</span></h1>
+      </div>
+      <span class="chip-badge" id="engineBadge" title="ESP flashing engine (esptool-js)">esptool-js: …</span>
+    </header>
+
+    <div class="banner hidden" id="unsupported">
+      ⚠ This browser does not support <b>Web Serial</b>. Please use <b>Chrome</b> or <b>Edge</b> on a desktop computer.
+    </div>
+
+    <main class="layout">
+      <!-- ========== CONTROLS ========== -->
+      <section class="panel ctrl">
+        <label class="field"><span>Board</span>
+          <select id="board"><option value="" selected disabled>— Select board —</option></select>
+        </label>
+
+        <label class="field"><span>Port</span>
+          <div class="row">
+            <select id="port"></select>
+            <button class="btn icon" id="btnAddPort" title="Select COM port">＋</button>
+          </div>
+        </label>
+
+        <div id="boardArea" class="hidden">
+          <div class="field file-field">
+            <span>Firmware file (.bin)</span>
+            <input type="file" id="fileInput" accept=".bin" hidden />
+            <button type="button" class="btn file-btn" id="btnPickFile">📂 Choose .bin file…</button>
+            <div class="fw-info muted" id="fwInfo">Choose <b>*.ino.bin</b> or <b>*.ino.merged.bin</b> </div>
+          </div>
+
+          <label class="check small"><input type="checkbox" id="reopenMonitor" checked /> Open Serial Monitor after upload</label>
+        </div>
+
+        <div class="actions">
+          <button class="btn primary big" id="btnUpload">⬆ Upload</button>
+          <div class="row">
+            <button class="btn" id="btnErase">🧹 Erase Flash</button>
+            <button class="btn" id="btnChipInfo">ℹ Chip Info</button>
+          </div>
+          <button class="btn danger hidden" id="btnCancel">■ Cancel</button>
+        </div>
+
+        <div class="progress"><div class="bar" id="progressBar"></div></div>
+        <div class="progress-text"><span id="statusText">Ready</span><span id="progressPct">0%</span></div>
+      </section>
+
+      <div class="right">
+        <div id="toolsArea" class="panel tools-panel hidden">
+          <details class="tools" open>
+            <summary>Board configuration <span class="muted small" id="coreInfo"></span></summary>
+            <div class="menu" id="menuList"></div>
+            <div class="muted tiny">Items marked 🔒 are compiled into the firmware – the .bin file must be built with these settings.</div>
+          </details>
+        </div>
+
+        <!-- ========== TERMINAL ========== -->
+        <section class="panel console" id="console">
+          <div class="tabs">
+            <button class="tab active" data-tab="output">Output</button>
+            <button class="tab" data-tab="monitor">Serial Monitor <span class="dot" id="monDot"></span></button>
+            <div class="tab-tools">
+              <label class="check small"><input type="checkbox" id="autoscroll" checked /> Autoscroll</label>
+              <label class="check small"><input type="checkbox" id="timestamps" /> Timestamp</label>
+              <button class="btn sm" id="btnClear">Clear</button>
+            </div>
+          </div>
+
+          <div class="tab-pane active" id="pane-output">
+            <div class="term" id="output"></div>
+          </div>
+
+          <div class="tab-pane" id="pane-monitor">
+            <div class="mon-bar">
+              <button class="btn sm primary" id="btnMonConnect">Connect</button>
+              <select id="monBaud" class="sm">
+                <option>9600</option><option>19200</option><option>38400</option><option>57600</option><option>74880</option>
+                <option selected>115200</option><option>230400</option><option>460800</option><option>921600</option>
+              </select>
+              <select id="monEol" class="sm" title="Line ending when sending">
+                <option value="">No line ending</option>
+                <option value="\n" selected>Newline</option>
+                <option value="\r">CR</option>
+                <option value="\r\n">NL &amp; CR</option>
+              </select>
+              <button class="btn sm" id="btnMonReset" title="Reset board (EN pin via RTS)">↻ Reset</button>
+            </div>
+            <div class="term" id="monitor"></div>
+            <form class="mon-send" id="monForm">
+              <input type="text" id="monInput" placeholder="Send data… (Enter)" autocomplete="off" disabled />
+              <button class="btn sm" id="btnMonSend" disabled>Send</button>
+            </form>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

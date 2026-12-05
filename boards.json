@@ -1,0 +1,48 @@
+{
+  "boards": [
+    {
+      "id": "lehoanble-pressure",
+      "name": "ESP32-S3 Dev (LeHoanBLE Pressure Controller)",
+      "baseBoard": "ESP32S3 Dev Module",
+      "chip": "ESP32-S3",
+      "chipId": 9,
+      "folder": "boards/lehoanble-pressure",
+      "core": "esp32 3.3.10",
+      "upload": {
+        "speed": 921600,
+        "speeds": [115200, 230400, 460800, 921600],
+        "flashMode": "keep",
+        "flashFreq": "keep",
+        "flashSize": "keep",
+        "eraseAll": false,
+        "after": "hard_reset"
+      },
+      "supportFiles": [
+        { "name": "bootloader.bin", "address": "0x0" },
+        { "name": "partitions.bin", "address": "0x8000" },
+        { "name": "boot_app0.bin", "address": "0xe000" }
+      ],
+      "appAddress": "0x10000",
+      "appMaxSize": 1966080,
+      "menu": [
+        ["USB CDC On Boot", "Enabled"],
+        ["CPU Frequency", "240MHz (WiFi)"],
+        ["Core Debug Level", "None"],
+        ["USB DFU On Boot", "Disabled"],
+        ["Erase All Flash Before Sketch Upload", "@eraseAll"],
+        ["Events Run On", "Core 1"],
+        ["Flash Mode", "DIO 80MHz"],
+        ["Flash Size", "4MB (32Mb)"],
+        ["JTAG Adapter", "Disabled"],
+        ["Arduino Runs On", "Core 0"],
+        ["USB Firmware MSC On Boot", "Disabled"],
+        ["Partition Scheme", "Minimal SPIFFS (1.9MB APP with OTA/128KB SPIFFS)"],
+        ["PSRAM", "OPI PSRAM"],
+        ["Upload Mode", "UART0 / Hardware CDC"],
+        ["Upload Speed", "@speed"],
+        ["USB Mode", "Hardware CDC and JTAG"],
+        ["Zigbee Mode", "Disabled"]
+      ]
+    }
+  ]
+}
