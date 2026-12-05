@@ -271,15 +271,32 @@ async function pickLocalFile(file) {
 
 /* ================= Serial Monitor ================= */
 const monEl = $("monitor");
-const monitor = { open: false, port: null, reader: null, loop: null, decoder: null, atLineStart: true, pending: "", raf: 0 };
+const monitor = { open: false, port: null, reader: null, loop: null, decoder: null, atLineStart: true, pending: "", timer: 0, chars: 0 };
+// Keep the monitor light: the page must always read the port quickly, otherwise the
+// ESP32 USB CDC blocks Serial.print() on the board (host backpressure) and the board lags.
+const MON_MAX_CHARS = 200000; // text kept on screen (~2500 lines)
+const MON_FLUSH_MS = 50; // redraw at most 20 times per second
 
 function monFlush() {
-  monitor.raf = 0;
+  clearTimeout(monitor.timer);
+  monitor.timer = 0;
   if (!monitor.pending) return;
-  monEl.append(document.createTextNode(monitor.pending));
+  let text = monitor.pending;
   monitor.pending = "";
-  if (monEl.childNodes.length > 3000) for (let i = 0; i < 1000; i++) monEl.removeChild(monEl.firstChild);
+  if (text.length > MON_MAX_CHARS) text = text.slice(-MON_MAX_CHARS);
+  monEl.append(document.createTextNode(text));
+  monitor.chars += text.length;
+  // drop the oldest output once over the limit
+  while (monitor.chars > MON_MAX_CHARS && monEl.firstChild) {
+    monitor.chars -= monEl.firstChild.textContent.length;
+    monEl.removeChild(monEl.firstChild);
+  }
   scrollTerm(monEl);
+}
+function monSchedule() {
+  // never let unrendered text grow without bound (e.g. while the tab is in the background)
+  if (monitor.pending.length > MON_MAX_CHARS * 2) monitor.pending = monitor.pending.slice(-MON_MAX_CHARS);
+  if (!monitor.timer) monitor.timer = setTimeout(monFlush, MON_FLUSH_MS);
 }
 function monText(t) {
   t = t.replace(/\r(?!\n)/g, "\n").replace(/\r/g, "");
@@ -296,7 +313,7 @@ function monText(t) {
     t = out;
   }
   monitor.pending += t;
-  if (!monitor.raf) monitor.raf = requestAnimationFrame(monFlush);
+  monSchedule();
 }
 function monSys(msg, cls = "l-cmd") {
   monFlush();
@@ -304,6 +321,7 @@ function monSys(msg, cls = "l-cmd") {
   d.className = cls;
   d.textContent = msg;
   monEl.append(d);
+  monitor.chars += msg.length;
   monitor.atLineStart = true;
   scrollTerm(monEl);
 }
@@ -388,6 +406,7 @@ async function monSend(text) {
   const d = document.createElement("div");
   d.className = "tx";
   d.textContent = "→ " + text;
+  monitor.chars += d.textContent.length;
   monEl.append(d);
   monitor.atLineStart = true;
   scrollTerm(monEl);
@@ -566,6 +585,7 @@ function bind() {
     else {
       monEl.innerHTML = "";
       monitor.pending = "";
+      monitor.chars = 0;
     }
   };
   $("btnMonConnect").onclick = () => (monitor.open ? monStop() : monStart());
